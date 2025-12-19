@@ -1,0 +1,175 @@
+:root {
+    --board-size: 480px;
+    --cell-size: calc(var(--board-size) / 8);
+    --piece-size: calc(var(--cell-size) * 0.8);
+}
+
+body {
+    font-family: sans-serif;
+    background: #eef2f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container { width: calc(var(--board-size) + 40px); }
+
+/* 控制區與設定區樣式保持簡潔 */
+.settings, .controls {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; padding: 10px 15px; border-radius: 8px; margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.player-indicator {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    margin-left: 5px; border: 1px solid #ccc;
+}
+.player-indicator.black { background: #000; }
+.player-indicator.white { background: #fff; }
+
+/* --- 修正後的：棋盤與 3D 效果 --- */
+
+/* 1. 修正容器：移除背景鬼影，確保完全置中 */
+.board-wrap {
+    background: transparent; /* 關鍵：變透明，消除灰色鬼影 */
+    box-shadow: none;        /* 移除舊陰影 */
+    padding: 0;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    /* 3D 透視點 */
+    perspective: 1000px;
+    margin: 20px auto;
+}
+
+/* 2. 修正棋盤：設定旋轉軸心，讓它穩穩地轉 */
+.board {
+    width: var(--board-size);
+    height: var(--board-size);
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 4px;
+    padding: 10px;
+    
+    background: #2b6b3f;
+    border: 8px solid #222;
+    border-radius: 8px;
+    
+    /* 3D 核心設定 */
+    transform-style: preserve-3d; 
+    transform-origin: center center; /* 以中心點旋轉 */
+    transform: rotateX(20deg);       /* 只向後倒 20 度，保持穩定 */
+    
+    box-shadow: 
+        0 10px 0 #1e4d2b,
+        0 20px 30px rgba(0,0,0,0.5);
+}
+
+/* 3. 關鍵修正：格子也要傳遞 3D 屬性 (.cell) */
+.cell {
+    position: relative;
+    width: 100%; 
+    height: 100%;
+    background: rgba(0,0,0,0.15);
+    border-radius: 2px; /* 稍微導角比較好看 */
+    cursor: pointer;
+    
+    /* 讓棋子與提示點絕對置中 */
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    
+    /* 【修復錯位的關鍵】讓格子內的棋子繼承棋盤的 3D 空間 */
+    transform-style: preserve-3d; 
+}
+
+/* --- 3D 棋子結構 (修復穿模版) --- */
+.piece {
+    width: var(--piece-size);
+    height: var(--piece-size);
+    position: relative;
+    
+    /* 3D 空間設定 */
+    transform-style: preserve-3d;
+    
+    /* 使用變數控制角度 */
+    --rotate-angle: 0deg; 
+    
+    /* 這裡多加一個 translateZ(0) 和 rotateZ(0)，
+       這是為了強制瀏覽器開啟 GPU 加速並獨立運算層級 
+    */
+    transform: rotateY(var(--rotate-angle)) translateZ(0) rotateZ(0);
+    
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+    pointer-events: none;
+    
+    /* 告訴瀏覽器這個元素會變形，請提前準備 */
+    will-change: transform;
+}
+
+/* 白棋狀態 */
+.piece.is-white {
+    --rotate-angle: 180deg;
+}
+
+/* 棋子兩面通用設定 */
+.face {
+    position: absolute;
+    width: 100%; 
+    height: 100%;
+    border-radius: 50%;
+    
+    /* 核心：隱藏背面 */
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    
+    /* 消除邊緣鋸齒 */
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+    border: 1px solid rgba(0,0,0,0.1); 
+}
+
+/* 黑棋面 (正面) */
+.face.front {
+    background: radial-gradient(circle at 30% 30%, #444, #000);
+    
+    /* 修正重點：加大距離！
+       從 0.5px 加大到 2px。
+       這樣總厚度會有 4px，瀏覽器絕對不會算錯前後關係。
+    */
+    transform: rotateY(0deg) translateZ(2px);
+}
+
+/* 白棋面 (背面) */
+.face.back {
+    background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+    border-color: #ccc;
+    
+    /* 同樣加大距離到 2px */
+    transform: rotateY(180deg) translateZ(2px);
+}
+
+/* 落下動畫 */
+@keyframes dropIn {
+    0% { 
+        transform: scale(1.5) rotateY(var(--rotate-angle)); 
+        opacity: 0; 
+    }
+    100% { 
+        transform: scale(1) rotateY(var(--rotate-angle)); 
+        opacity: 1; 
+    }
+}
+
+.piece.new-piece {
+    animation: dropIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 手機版適配 */
+@media (max-width: 520px) {
+    :root { --board-size: 340px; }
+}

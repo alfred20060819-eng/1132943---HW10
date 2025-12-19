@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>3D Othello</title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <main class="container">
+            <h1>3D Othello</h1>
+            
+            <section class="settings">
+                <label>模式: <select id="gameMode"><option value="pve">人 vs 電腦</option><option value="pvp">人 vs 人</option></select></label>
+                <label id="diffLabel">難度: <select id="difficulty"><option value="0">基本</option><option value="1" selected>進階</option></select></label>
+            </section>
+
+            <section class="controls">
+                <div class="status">
+                    輪到：<span id="currentPlayer" class="player-indicator black"></span>
+                    <span id="aiThinking" style="opacity:0; transition: opacity 0.3s; font-size: 0.8rem; color: #666;">(思考中...)</span>
+                </div>
+                <div class="score">
+                    黑: <span id="blackScore">2</span> 白: <span id="whiteScore">2</span>
+                </div>
+                <button id="restartBtn">重新開始</button>
+            </section>
+
+            <section class="board-wrap">
+                <div id="board" class="board"></div>
+            </section>
+        </main>
+        <script src="script.js"></script>
+    </body>
+</html>
