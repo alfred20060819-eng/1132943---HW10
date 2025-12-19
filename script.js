@@ -80,35 +80,55 @@ function initGame() {
     checkComputerTurn();
 }
 
-// 在指定格子增加棋子視覺
+// --- 修改後的 JS 函式 ---
+
+// --- 修改後的 JS 函式 (配合 3D 結構) ---
+
+// 在指定格子增加棋子視覺 (3D版)
 function addPieceVisual(r, c, player, animate = true) {
     const cell = document.getElementById(`cell-${r}-${c}`);
-    // 移除舊的(防呆)
     const old = cell.querySelector('.piece');
     if (old) old.remove();
 
+    // 建立 3D 結構：外層容器 + 正面 + 背面
     const piece = document.createElement('div');
     piece.classList.add('piece');
-    if (player === 2) piece.classList.add('is-white');
-    if (animate) piece.classList.add('new-piece'); // 落下動畫
-
+    
     const front = document.createElement('div');
     front.classList.add('face', 'front');
+    
     const back = document.createElement('div');
     back.classList.add('face', 'back');
-
+    
     piece.appendChild(front);
     piece.appendChild(back);
+
+    // 如果是白棋，加上類別，CSS 會自動將其旋轉 180 度
+    if (player === 2) piece.classList.add('is-white');
+    
+    if (animate) {
+        piece.classList.add('new-piece');
+        // 動畫結束後移除 class
+        piece.addEventListener('animationend', () => {
+            piece.classList.remove('new-piece');
+        }, { once: true });
+    }
+    
     cell.appendChild(piece);
 }
 
-// 翻轉棋子視覺
+// 翻轉棋子視覺 (3D版)
 function flipPieceVisual(r, c, targetPlayer) {
     const cell = document.getElementById(`cell-${r}-${c}`);
     const piece = cell.querySelector('.piece');
-    if (piece) {
-        if (targetPlayer === 2) piece.classList.add('is-white');
-        else piece.classList.remove('is-white');
+    if (!piece) return;
+    
+    // 3D 翻轉非常簡單，只需要切換 class
+    // CSS 的 transition 會自動處理旋轉動畫
+    if (targetPlayer === 2) {
+        piece.classList.add('is-white');
+    } else {
+        piece.classList.remove('is-white');
     }
 }
 

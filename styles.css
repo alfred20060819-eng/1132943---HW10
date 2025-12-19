@@ -88,31 +88,29 @@ body {
     transform-style: preserve-3d; 
 }
 
-/* --- 3D 棋子結構 (修復穿模版) --- */
+/* --- 3D 立體棋子結構 (重新設計版) --- */
+
 .piece {
     width: var(--piece-size);
     height: var(--piece-size);
     position: relative;
     
-    /* 3D 空間設定 */
+    /* 啟動 3D 空間 */
     transform-style: preserve-3d;
     
-    /* 使用變數控制角度 */
-    --rotate-angle: 0deg; 
+    /* 使用 CSS 變數控制旋轉角度 */
+    --rotate-angle: 0deg;
+    transform: rotateY(var(--rotate-angle));
     
-    /* 這裡多加一個 translateZ(0) 和 rotateZ(0)，
-       這是為了強制瀏覽器開啟 GPU 加速並獨立運算層級 
-    */
-    transform: rotateY(var(--rotate-angle)) translateZ(0) rotateZ(0);
-    
+    /* 平滑的 3D 翻轉過渡動畫 */
     transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
-    pointer-events: none;
     
-    /* 告訴瀏覽器這個元素會變形，請提前準備 */
+    pointer-events: none;
+    /* 告訴瀏覽器這會變形，請準備硬體加速 */
     will-change: transform;
 }
 
-/* 白棋狀態 */
+/* 白棋狀態：將目標角度設為 180 度 */
 .piece.is-white {
     --rotate-angle: 180deg;
 }
@@ -124,37 +122,34 @@ body {
     height: 100%;
     border-radius: 50%;
     
-    /* 核心：隱藏背面 */
+    /* 核心關鍵：隱藏背面。當這一面背對鏡頭時不可見 */
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     
-    /* 消除邊緣鋸齒 */
-    box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
-    border: 1px solid rgba(0,0,0,0.1); 
+    /* 邊緣與光影設定，增加實體感 */
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.3), inset 0 -2px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
 }
 
 /* 黑棋面 (正面) */
 .face.front {
-    background: radial-gradient(circle at 30% 30%, #444, #000);
-    
-    /* 修正重點：加大距離！
-       從 0.5px 加大到 2px。
-       這樣總厚度會有 4px，瀏覽器絕對不會算錯前後關係。
-    */
-    transform: rotateY(0deg) translateZ(2px);
+    /* 強烈的立體漸層 */
+    background: radial-gradient(circle at 30% 30%, #666, #222 60%, #000);
+    /* 往前推 0.5px */
+    transform: translateZ(0.5px);
 }
 
 /* 白棋面 (背面) */
 .face.back {
-    background: radial-gradient(circle at 30% 30%, #fff, #ddd);
-    border-color: #ccc;
-    
-    /* 同樣加大距離到 2px */
-    transform: rotateY(180deg) translateZ(2px);
+    /* 強烈的立體漸層，並加一個細邊框 */
+    background: radial-gradient(circle at 30% 30%, #fff, #eee 60%, #ccc);
+    border: 1px solid #bbb;
+    /* 先轉 180 度朝後，再往它的「前方」推 0.5px */
+    transform: rotateY(180deg) translateZ(0.5px);
 }
 
-/* 落下動畫 */
-@keyframes dropIn {
+/* --- 3D 落下動畫 --- */
+/* 使用變數確保落下時顏色正確 */
+@keyframes dropIn3D {
     0% { 
         transform: scale(1.5) rotateY(var(--rotate-angle)); 
         opacity: 0; 
@@ -166,7 +161,7 @@ body {
 }
 
 .piece.new-piece {
-    animation: dropIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: dropIn3D 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 /* 手機版適配 */
